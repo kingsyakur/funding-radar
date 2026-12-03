@@ -186,7 +186,8 @@ $('alert-form').addEventListener('submit', async event => {
   const threshold = $('threshold').valueAsNumber;
   $('alert-button').disabled = true;
   try {
-    if (await Notification.requestPermission() !== 'granted') {
+    if (Notification.permission !== 'granted') $('alert-status').textContent = 'Allow notifications in your browser to arm this alert.';
+    if (Notification.permission !== 'granted' && await Notification.requestPermission() !== 'granted') {
       $('alert-status').textContent = 'Notifications are blocked. Allow them in your browser settings.';
       return;
     }
