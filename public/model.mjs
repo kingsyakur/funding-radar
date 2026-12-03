@@ -36,10 +36,11 @@ export function phoenix(payload) {
 export function pacifica(payload) {
   return (payload.data ?? []).flatMap((m) => {
     const rate = number(m.next_funding);
+    const twoSidedBaseOI = number(m.open_interest);
     return row('Pacifica', m.symbol, {
       longCost: rate, shortCost: rate === null ? null : -rate,
       mark: number(m.mark), oracle: number(m.oracle),
-      oi: number(m.open_interest), time: number(m.timestamp),
+      oi: twoSidedBaseOI === null ? null : twoSidedBaseOI / 2, time: number(m.timestamp),
     }) ?? [];
   });
 }

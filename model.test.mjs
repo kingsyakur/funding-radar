@@ -9,7 +9,7 @@ const b = phoenix({ stats: [{ symbol: 'SOL', timestamp: now / 1000, currentFundi
 test('funding convention, OI and basis are consistent across order books', () => {
   assert.equal(a.longCost, 0.0000125);
   assert.equal(b.shortCost, -0.00004);
-  assert.equal(a.oi, 200);
+  assert.equal(a.oi, 100);
   assert.equal(b.oi, 500);
   assert.ok(Math.abs(analyze([a, b]).basisSpread - 0.02) < 1e-12);
 });
@@ -19,6 +19,13 @@ test('Pacifica ranks using estimated next funding, not the previous settlement',
   assert.equal(analyze([a, b]).pair.short, b);
   assert.equal(a.shortCost, -0.0000125);
   assert.deepEqual(pacifica({ data: [{ symbol: 'SOL', timestamp: now, funding: '0.0000125' }] }), []);
+});
+
+test('Pacifica halves combined base OI before converting it to USD', () => {
+  const oi = open_interest => pacifica({ data: [{ symbol: 'BTC', timestamp: now, next_funding: '0', oracle: '50000', open_interest }] })[0].oi;
+  assert.equal(oi('3.5'), 87500);
+  assert.equal(oi('0'), 0);
+  assert.equal(oi(''), null);
 });
 
 test('Jupiter percentage fees cost both sides and missing basis stays missing', () => {
