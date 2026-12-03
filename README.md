@@ -16,7 +16,7 @@ Solana perpetuals traders often compare execution prices but miss the recurring 
 | Venue | Source | Interpretation |
 | --- | --- | --- |
 | Phoenix | [Market stats WebSocket](https://docs.phoenix.trade/api/websocket) | Current hourly funding, live mark and oracle, and base OI. |
-| Pacifica | [Market price REST endpoint](https://docs.pacifica.fi/api-documentation/api/rest-api/markets/get-market-prices) | Published hourly funding snapshot, mark and oracle, and base OI. |
+| Pacifica | [Market price REST endpoint](https://docs.pacifica.fi/api-documentation/api/rest-api/markets/get-prices) | Estimated next hourly funding, mark and oracle, and base OI. |
 | Velocity (Drift) | [Market stats and funding records](https://docs.velocity.exchange/developers/data-api), via same-origin proxy | Last settled hourly rate, divided by the same interval’s oracle TWAP to convert quote/base into a fractional rate. One-sided OI is the average of absolute long and short base OI. |
 | Jupiter | [Pool Info and Market Stats](https://perps-api.jup.ag/v1/docs) | Pool-backed borrow fees, not trader-to-trader funding. Both sides pay. The API gives a reference price but no separate mark or OI. |
 

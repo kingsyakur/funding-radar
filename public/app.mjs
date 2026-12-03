@@ -10,7 +10,7 @@ const annual = n => `${sign(n * hoursPerYear * 100, 2)}%`;
 const tone = n => n < 0 ? 'receive' : n > 0 ? 'pay' : '';
 const quotes = new Map();
 const errors = new Set();
-const types = { Phoenix: 'Live funding', Pacifica: 'Funding snapshot', Velocity: 'Settled funding', Jupiter: 'Borrow fee' };
+const types = { Phoenix: 'Live funding', Pacifica: 'Next funding estimate', Velocity: 'Settled funding', Jupiter: 'Borrow fee' };
 const exchange = 'https://perps-api.jup.ag/v2';
 let active = 'SOL';
 let busy = false;

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { analyze, crossesThreshold, isFresh, jupiter, pacifica, phoenix, velocity } from './public/model.mjs';
 
 const now = 1796319392000;
-const a = pacifica({ data: [{ symbol: 'SOL', timestamp: now, funding: '0.0000125', mark: 99, oracle: 100, open_interest: 2 }] })[0];
+const a = pacifica({ data: [{ symbol: 'SOL', timestamp: now, funding: '-0.0001', next_funding: '0.0000125', mark: 99, oracle: 100, open_interest: 2 }] })[0];
 const b = phoenix({ stats: [{ symbol: 'SOL', timestamp: now / 1000, currentFundingRate: 0.00004, markPrice: 101, oraclePrice: 100, openInterest: 5 }] })[0];
 
 test('funding convention, OI and basis are consistent across order books', () => {
@@ -12,6 +12,13 @@ test('funding convention, OI and basis are consistent across order books', () =>
   assert.equal(a.oi, 200);
   assert.equal(b.oi, 500);
   assert.ok(Math.abs(analyze([a, b]).basisSpread - 0.02) < 1e-12);
+});
+
+test('Pacifica ranks using estimated next funding, not the previous settlement', () => {
+  assert.equal(analyze([a, b]).pair.long, a);
+  assert.equal(analyze([a, b]).pair.short, b);
+  assert.equal(a.shortCost, -0.0000125);
+  assert.deepEqual(pacifica({ data: [{ symbol: 'SOL', timestamp: now, funding: '0.0000125' }] }), []);
 });
 
 test('Jupiter percentage fees cost both sides and missing basis stays missing', () => {
