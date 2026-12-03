@@ -17,7 +17,6 @@ let busy = false;
 let checked = null;
 let connected = false;
 let alert = null;
-let registration;
 let phoenixRender = 0;
 
 async function json(url) {
@@ -157,11 +156,32 @@ function checkAlert(now) {
   const value = pair.carry * hoursPerYear * 100;
   if (crossesThreshold(alert.previous, value, alert.threshold)) {
     const body = `${annual(pair.carry)} annualized · Long ${pair.long.venue}, short ${pair.short.venue}`;
-    registration.showNotification(`${alert.asset} carry reached ${alert.threshold}%`, { body, tag: `carry-${alert.asset}` })
-      .then(() => { if (alert) $('alert-status').textContent = `Alert sent: ${body}`; })
-      .catch(() => { if (alert) $('alert-status').textContent = 'Could not send the notification. Check browser permissions.'; });
+    notify(alert, body);
   }
   alert.previous = value;
+}
+
+async function notify(watch, body) {
+  const title = `${watch.asset} carry reached ${watch.threshold}%`;
+  const options = { body, tag: `carry-${watch.asset}` };
+  try {
+    try {
+      const notification = new Notification(title, options);
+      notification.onclick = () => window.focus();
+    } catch {
+      await Promise.race([
+        (async () => {
+          await navigator.serviceWorker.register('/sw.js');
+          const registration = await navigator.serviceWorker.ready;
+          if (alert === watch) await registration.showNotification(title, options);
+        })(),
+        new Promise((_, reject) => setTimeout(reject, 5000)),
+      ]);
+    }
+    if (alert === watch) $('alert-status').textContent = `Alert sent: ${body}`;
+  } catch {
+    if (alert === watch) $('alert-status').textContent = 'Could not send the notification. Check browser permissions.';
+  }
 }
 
 document.querySelectorAll('[data-asset]').forEach(button => button.addEventListener('click', () => {
@@ -178,7 +198,7 @@ $('alert-form').addEventListener('submit', async event => {
     $('alert-status').textContent = 'No alert armed.';
     return;
   }
-  if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+  if (!('Notification' in window)) {
     $('alert-status').textContent = 'This browser does not support alerts on this page.';
     return;
   }
@@ -191,8 +211,6 @@ $('alert-form').addEventListener('submit', async event => {
       $('alert-status').textContent = 'Notifications are blocked. Allow them in your browser settings.';
       return;
     }
-    await navigator.serviceWorker.register('/sw.js');
-    registration = await navigator.serviceWorker.ready;
     alert = { asset, threshold, previous: null };
     $('alert-button').textContent = 'Disarm';
     $('alert-status').textContent = `Watching ${asset} at ${threshold}% annualized.`;
