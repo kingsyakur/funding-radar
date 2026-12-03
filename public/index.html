@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare the cost of holding Solana perpetuals across venues before you open a position.">
+  <meta name="theme-color" content="#101317">
+  <title>Funding Radar · Solana Perps</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap bar-inner">
+      <a class="brand" href="/"><span class="logo" aria-hidden="true">◉</span> Funding<span>Radar</span></a>
+      <span class="network"><i></i> SOLANA MAINNET DATA</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="kicker"><span></span> PERPETUALS INTELLIGENCE</div>
+        <h1>Know your <em>carry.</em></h1>
+        <p>Compare funding and borrow costs across Solana venues before you open a position.</p>
+      </div>
+      <div class="coverage"><span id="coverage">—</span> <small>FRESH VENUES</small></div>
+    </section>
+    <section aria-label="Market controls" class="controls">
+      <div class="assets" aria-label="Select asset">
+        <button data-asset="SOL" aria-pressed="true"><span class="coin sol">≋</span> SOL</button>
+        <button data-asset="BTC" aria-pressed="false"><span class="coin btc">₿</span> BTC</button>
+        <button data-asset="ETH" aria-pressed="false"><span class="coin eth">♦</span> ETH</button>
+      </div>
+      <div class="tools"><span id="updated">Connecting to feeds…</span><button id="refresh" type="button">↻ <span>Refresh</span></button></div>
+    </section>
+    <section aria-label="Carry summary" class="cards">
+      <article class="metric"><h2><span class="long">↗</span> LOWEST LONG COST</h2><p id="best-long">—</p><footer id="long-rate">Waiting for a fresh quote</footer></article>
+      <article class="metric"><h2><span class="short">↘</span> LOWEST SHORT COST</h2><p id="best-short">—</p><footer id="short-rate">Waiting for a fresh quote</footer></article>
+      <article class="metric pair"><h2><span class="long">⇄</span> BEST TWO-VENUE CARRY</h2><p id="pair-rate">—</p><footer id="pair-route">Two fresh venues required</footer></article>
+    </section>
+    <section class="panel" aria-labelledby="matrix">
+      <header class="panel-head"><div><div class="kicker">01 / MARKET MATRIX</div><h2 id="matrix">SOL-PERP</h2></div><div class="spread">CROSS-VENUE BASIS SPREAD <strong id="basis-spread">—</strong></div></header>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Venue / rate type</th><th scope="col">Long cost /h</th><th scope="col">Short cost /h</th><th scope="col">Mark</th><th scope="col">Oracle / ref.</th><th scope="col">Basis</th><th scope="col">Est. OI</th><th scope="col">Data</th></tr></thead>
+          <tbody id="quotes"><tr><td colspan="8">Connecting to public venue feeds…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="legend"><span>●</span> Negative cost = you receive. Positive cost = you pay. Funding snapshots are indicative except Velocity’s last settled interval.</p>
+    </section>
+    <section class="panel alert" aria-labelledby="alert-title">
+      <div><div class="kicker">02 / WATCHLIST</div><h2 id="alert-title">Carry alert</h2><p>Get notified when the selected asset’s best two-venue carry reaches your annualized threshold. Keep this tab open.</p></div>
+      <div><form id="alert-form"><label for="threshold">Annualized threshold (%)</label><div class="alert-fields"><input id="threshold" name="threshold" type="number" min="0" max="10000" step="any" value="20" required><button id="alert-button" type="submit">Arm alert</button></div></form><p id="alert-status" role="status">No alert armed.</p></div>
+    </section>
+    <details><summary>Methodology &amp; data sources</summary>
+      <p>Carry = negative of the combined hourly costs on two different venues at equal notional. Annualized carry is hourly carry × 8,760, without compounding. It is not a forecast and excludes execution fees, liquidity, liquidation, and basis risk. Basis = mark ÷ venue reference price − 1; the spread is the range of fresh venue bases.</p>
+      <p><a href="https://docs.phoenix.trade/api/websocket">Phoenix</a> streams current funding and <a href="https://docs.pacifica.fi/api-documentation/api/rest-api/markets/get-market-prices">Pacifica</a> provides a market price snapshot. <a href="https://docs.velocity.exchange/developers/data-api">Velocity (Drift)</a> uses realized funding per base unit ÷ the interval oracle TWAP and averages absolute long and short open interest for one-sided comparison. Other order-book open interest is base OI × reference price. <a href="https://perps-api.jup.ag/v1/docs">Jupiter</a> publishes borrowing fees that both sides pay and a reference price; its endpoints used here don’t publish separate mark or open interest.</p>
+      <p>REST refreshes once a minute. Quotes expire after 3 minutes; Velocity’s last settled funding interval expires after 90 minutes. Stale quotes remain visible but never affect rankings or alerts. When a venue does not publish a snapshot timestamp, age is time since retrieval.</p>
+    </details>
+    <footer class="page-foot"><span>FUNDING RADAR · READ-ONLY RESEARCH</span><a href="https://github.com/kingsyakur/funding-radar">Source on GitHub ↗</a></footer>
+  </main>
+</body>
+</html>

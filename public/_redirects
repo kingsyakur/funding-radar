@@ -1,0 +1,4 @@
+/api/velocity https://data.velocity.exchange/stats/markets 200
+/api/velocity/sol https://data.velocity.exchange/market/SOL-PERP/fundingRates?limit=1 200
+/api/velocity/btc https://data.velocity.exchange/market/BTC-PERP/fundingRates?limit=1 200
+/api/velocity/eth https://data.velocity.exchange/market/ETH-PERP/fundingRates?limit=1 200
